@@ -1,5 +1,5 @@
 services:
-  
+  # מסד הנתונים שומר את המוצרים ומאתחל את הטבלה מתוך init.sql.
   postgres:
     image: postgres:15-alpine
     environment:
@@ -8,19 +8,19 @@ services:
       POSTGRES_PASSWORD: shoppass
     volumes:
       - postgres-data:/var/lib/postgresql/data
-      - ../sql/:/docker-entrypoint-initdb.d/
+      - ../sql/init.sql:/docker-entrypoint-initdb.d/init.sql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U shopuser -d shoplist"]
       interval: 10s
       timeout: 5s
       retries: 5
 
-
+  # ה-backend מספק את ה-API ומתחבר למסד הנתונים postgres.
   backend:
     build:
       context: ../app/backend
     environment:
-      DB_HOST: http://postgress
+      DB_HOST: postgres
       DB_NAME: shoplist
       DB_USER: shopuser
       DB_PASSWORD: shoppass
@@ -28,19 +28,16 @@ services:
       postgres:
         condition: service_healthy
 
-
-
+  # stats מקבל נתוני מוצרים מה-backend ומחשב סטטיסטיקות.
   stats:
     build:
       context: ../app/stats
     environment:
       BACKEND_URL: http://backend:5000
-     
     depends_on:
       - backend
 
-  
-  
+  # frontend מגיש את האתר ומנתב בקשות API אל backend ו-stats.
   frontend:
     build:
       context: ../app/frontend
@@ -49,5 +46,6 @@ services:
     depends_on:
       - backend
       - stats
+
 volumes:
- postgres-data:
+  postgres-data:
