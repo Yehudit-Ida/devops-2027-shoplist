@@ -1,0 +1,16 @@
+imagePullPolicy: IfNotPresent
+
+backend:
+  image:
+    repository: ghcr.io/yehudit-ida/shoplist-backend
+    tag: 031baff
+
+stats:
+  image:
+    repository: ghcr.io/yehudit-ida/shoplist-stats
+    tag: 031baff
+
+frontend:
+  image:
+    repository: ghcr.io/yehudit-ida/shoplist-frontend
+    tag: 031baff
