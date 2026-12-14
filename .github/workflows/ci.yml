@@ -3,7 +3,7 @@ name: ShopList CI
 on:
   push:
     branches: [main]
-      workflow_dispatch:
+  workflow_dispatch:
 permissions:
   contents: read
   packages: write
